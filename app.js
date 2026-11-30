@@ -5,22 +5,22 @@ function registrar(tema) { TEMES.push(tema); }
 
 /* ---------- Idioma (ca / es) ---------- */
 const UI = {
-  ca: { subtitol: "Exercicis interactius amb autocorrecció", peu: "Les teves respostes es queden guardades en aquest navegador.",
+  ca: { subtitol: "Exercicis interactius amb autocorrecció", peu: "Entra amb el teu nom perquè es guardin les teves respostes.",
     reinicia: "Reinicia", confirmaReinici: "Vols esborrar les respostes d'aquesta pestanya?", correctes: "correctes",
     comprova: "Comprova", pista: "Pista", pistaSeg: "Pista següent", capPista: "No hi ha més pistes", pas: "Pas",
     solucioBtn: "Mostra la solució", solucio: "Solució", ok: "✔ Correcte!", ko: "✘ No és correcte, torna-ho a provar.",
     buit: "Escriu la resposta abans de comprovar.", format: "No entenc la resposta. Revisa el format (p. ex. 3/4, 0,75, 2x+1).",
-    alumneEtiqueta: "El teu nom o codi:", entra: "Entra", surt: "Surt",
-    alumneAvis: "Escriu el teu nom i prem «Entra» perquè es guardin les teves respostes.",
+    alumneEtiqueta: "El teu nom o codi", entra: "Entra", surt: "Surt", benvingut: "Benvingut/da",
+    alumneAvis: "",
     desatOk: "✔ Respostes desades", desatError: "⚠ No s'ha pogut desar al servidor (es guarden només en aquest navegador)", desant: "Desant…",
     cap: "Encara no hi ha exercicis.", capTema: "Encara no hi ha cap pestanya.", titol: "Matemàtiques · Exercicis interactius" },
-  es: { subtitol: "Ejercicios interactivos con autocorrección", peu: "Tus respuestas se guardan en este navegador.",
+  es: { subtitol: "Ejercicios interactivos con autocorrección", peu: "Entra con tu nombre para que se guarden tus respuestas.",
     reinicia: "Reiniciar", confirmaReinici: "¿Quieres borrar las respuestas de esta pestaña?", correctes: "correctos",
     comprova: "Comprobar", pista: "Pista", pistaSeg: "Siguiente pista", capPista: "No hay más pistas", pas: "Paso",
     solucioBtn: "Mostrar la solución", solucio: "Solución", ok: "✔ ¡Correcto!", ko: "✘ No es correcto, inténtalo de nuevo.",
     buit: "Escribe la respuesta antes de comprobar.", format: "No entiendo la respuesta. Revisa el formato (p. ej. 3/4, 0,75, 2x+1).",
-    alumneEtiqueta: "Tu nombre o código:", entra: "Entrar", surt: "Salir",
-    alumneAvis: "Escribe tu nombre y pulsa «Entrar» para que se guarden tus respuestas.",
+    alumneEtiqueta: "Tu nombre o código", entra: "Entrar", surt: "Salir", benvingut: "Bienvenido/a",
+    alumneAvis: "",
     desatOk: "✔ Respuestas guardadas", desatError: "⚠ No se ha podido guardar en el servidor (solo se guardan en este navegador)", desant: "Guardando…",
     cap: "Todavía no hay ejercicios.", capTema: "Todavía no hay ninguna pestaña.", titol: "Matemáticas · Ejercicios interactivos" },
 };
@@ -256,11 +256,16 @@ function surt() {
 function pintaAlumne() {
   const inp = document.querySelector("#alumne-nom");
   if (!inp) return;
-  document.querySelector("#alumne-etiqueta").textContent = u("alumneEtiqueta");
+  inp.placeholder = u("alumneEtiqueta");
+  inp.setAttribute("aria-label", u("alumneEtiqueta"));
   document.querySelector("#alumne-entra").textContent = u("entra");
-  const bs = document.querySelector("#alumne-surt");
-  bs.textContent = u("surt"); bs.hidden = !alumne;
-  inp.value = alumne;
+  document.querySelector("#benvinguda-text").textContent = u("benvingut");
+  document.querySelector("#alumne-nom-text").textContent = alumne;
+  document.querySelector("#alumne-surt").textContent = u("surt");
+  // amb nom: es mostra «Benvingut/da NOM» i el botó Surt; sense nom: el camp i el botó Entra
+  document.querySelector("#alumne-form").hidden = !!alumne;
+  document.querySelector("#alumne-benvinguda").hidden = !alumne;
+  if (!alumne) inp.value = "";
   pintaEstat();
 }
 

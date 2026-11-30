@@ -13,21 +13,27 @@
     <h1>Matemàtiques</h1>
     <p id="subtitol">Exercicis interactius amb autocorrecció</p>
   </div>
-  <div id="idioma" role="group" aria-label="Idioma / Idioma">
-    <button data-lang="ca" aria-pressed="true">Català</button>
-    <button data-lang="es" aria-pressed="false">Castellano</button>
+  <div id="capcalera-dreta">
+    <div id="alumne">
+      <div id="alumne-form">
+        <input id="alumne-nom" type="text" maxlength="40" autocomplete="off" aria-label="El teu nom o codi" placeholder="El teu nom o codi">
+        <button id="alumne-entra">Entra</button>
+      </div>
+      <div id="alumne-benvinguda" hidden>
+        <span><span id="benvinguda-text">Benvingut/da</span> <strong id="alumne-nom-text"></strong></span>
+        <button id="alumne-surt">Surt</button>
+      </div>
+      <span id="alumne-estat" aria-live="polite"></span>
+    </div>
+    <div id="idioma" role="group" aria-label="Idioma / Idioma">
+      <button data-lang="ca" aria-pressed="true">Català</button>
+      <button data-lang="es" aria-pressed="false">Castellano</button>
+    </div>
   </div>
 </header>
 <nav id="pestanyes" role="tablist" aria-label="Temes"></nav>
-<section id="alumne">
-  <label id="alumne-etiqueta" for="alumne-nom">El teu nom o codi:</label>
-  <input id="alumne-nom" type="text" maxlength="40" autocomplete="off">
-  <button id="alumne-entra">Entra</button>
-  <button id="alumne-surt" hidden>Surt</button>
-  <span id="alumne-estat" aria-live="polite"></span>
-</section>
 <main id="contingut"></main>
-<footer id="peu">Les teves respostes es queden guardades en aquest navegador.</footer>
+<footer id="peu">Entra amb el teu nom perquè es guardin les teves respostes.</footer>
 
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
