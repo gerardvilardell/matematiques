@@ -6,7 +6,7 @@ function registrar(tema) { TEMES.push(tema); }
 /* ---------- Idioma (ca / es) ---------- */
 const UI = {
   ca: { subtitol: "Exercicis interactius amb autocorrecció", peu: "Entra amb el teu nom perquè es guardin les teves respostes.",
-    reinicia: "Reinicia", confirmaReinici: "Vols esborrar les respostes d'aquesta pestanya?", correctes: "correctes",
+    reinicia: "Reinicia", confirmaReinici: "Vols esborrar les respostes d'aquesta pestanya?", correctes: "correctes", incorrectes: "incorrectes", okParcial: "✔ Les respostes que has escrit són correctes.",
     comprova: "Comprova", pista: "Pista", pistaSeg: "Pista següent", capPista: "No hi ha més pistes", pas: "Pas",
     solucioBtn: "Mostra la solució", solucio: "Solució", ok: "✔ Correcte!", ko: "✘ No és correcte, torna-ho a provar.",
     buit: "Escriu la resposta abans de comprovar.", format: "No entenc la resposta. Revisa el format (p. ex. 3/4, 0,75, 2x+1).",
@@ -15,7 +15,7 @@ const UI = {
     desatOk: "✔ Respostes desades", desatError: "⚠ No s'ha pogut desar al servidor (es guarden només en aquest navegador)", desant: "Desant…",
     cap: "Encara no hi ha exercicis.", capTema: "Encara no hi ha cap pestanya.", titol: "Matemàtiques · Exercicis interactius" },
   es: { subtitol: "Ejercicios interactivos con autocorrección", peu: "Entra con tu nombre para que se guarden tus respuestas.",
-    reinicia: "Reiniciar", confirmaReinici: "¿Quieres borrar las respuestas de esta pestaña?", correctes: "correctos",
+    reinicia: "Reiniciar", confirmaReinici: "¿Quieres borrar las respuestas de esta pestaña?", correctes: "correctos", incorrectes: "incorrectos", okParcial: "✔ Las respuestas que has escrito son correctas.",
     comprova: "Comprobar", pista: "Pista", pistaSeg: "Siguiente pista", capPista: "No hay más pistas", pas: "Paso",
     solucioBtn: "Mostrar la solución", solucio: "Solución", ok: "✔ ¡Correcto!", ko: "✘ No es correcto, inténtalo de nuevo.",
     buit: "Escribe la respuesta antes de comprobar.", format: "No entiendo la respuesta. Revisa el formato (p. ej. 3/4, 0,75, 2x+1).",
@@ -166,6 +166,31 @@ function campsDe(ex) {
   return [{ tipus: ex.tipus || "numero", resposta: ex.resposta, opcions: ex.opcions, tolerancia: ex.tolerancia }];
 }
 
+/* Avalua cada camp: null = sense resposta (s'ignora), true = bé, false = malament.
+   `format` és cert si alguna resposta no s'ha pogut interpretar. */
+function avalua(camps, resp) {
+  let format = false;
+  const bons = camps.map((c, j) => {
+    const r = resp?.[j];
+    if (r === undefined || r === null || String(r).trim() === "") return null;
+    try { return !!CORRECTORS[c.tipus || "numero"](String(r), c); }
+    catch (e) { format = true; return false; }
+  });
+  return { bons, format };
+}
+// Recompte d'una pestanya: només compten els camps que s'han respost
+function recompte(tema) {
+  let bons = 0, mals = 0, total = 0;
+  tema.exercicis.forEach((ex, k) => {
+    const camps = campsDe(ex);
+    total += camps.length;
+    const g = estat[clau(tema, k)];
+    if (!g?.resp) return;
+    avalua(camps, g.resp).bons.forEach((b) => { if (b === true) bons++; else if (b === false) mals++; });
+  });
+  return { bons, mals, total };
+}
+
 /* ---------- Estat guardat ---------- */
 /* Les respostes es guarden al navegador (còpia local) i, si l'alumne ha entrat
    amb el seu nom, també al servidor (guarda.php), d'on es recuperen en tornar. */
@@ -313,8 +338,8 @@ function mostraTema(tema) {
   if (tema.descripcio) cont.append(crea("p", { class: "descripcio" }, tr(tema.descripcio)));
 
   const actualitzaPunts = () => {
-    const bones = tema.exercicis.filter((_, k) => estat[clau(tema, k)]?.ok).length;
-    punts.textContent = `${bones} / ${tema.exercicis.length} ${u("correctes")}`;
+    const { bons, mals, total } = recompte(tema);
+    punts.textContent = `${bons} / ${total} ${u("correctes")}` + (mals ? ` · ${mals} ${u("incorrectes")}` : "");
   };
 
   tema.exercicis.forEach((ex, k) => cont.append(targeta(tema, ex, k, actualitzaPunts)));
@@ -401,30 +426,33 @@ function targeta(tema, ex, k, actualitzaPunts) {
     card.classList.toggle("ko", ok === false);
     fb.textContent = msg;
   }
+  // Pinta colors i missatge. Els camps buits s'ignoren: ni bé ni malament.
+  function mostraResultat(resp) {
+    const { bons, format } = avalua(camps, resp);
+    bons.forEach((b, j) => {
+      if (!inputs[j]) return;
+      inputs[j].style.borderColor = b === null ? "" : b ? "var(--bo)" : "var(--mal)";
+      inputs[j].style.background = b === null ? "" : b ? "var(--bo-fons)" : "var(--mal-fons)";
+    });
+    const nBons = bons.filter((x) => x === true).length;
+    const nMals = bons.filter((x) => x === false).length;
+    const buits = bons.filter((x) => x === null).length;
+    if (nMals) pinta(false, format ? u("format") : u("ko"));
+    else if (nBons) pinta(true, buits ? u("okParcial") : u("ok"));
+    else pinta(null, u("buit"));
+    return nBons + nMals;
+  }
   function comprova() {
     const resp = lectors.map((l) => l());
-    if (resp.every((r) => String(r).trim() === "")) { pinta(null, u("buit")); return; }
-    let ok = true, error = false;
-    camps.forEach((c, j) => {
-      let bo = false;
-      if (String(resp[j]).trim() === "") { ok = false; if (inputs[j]) inputs[j].style.borderColor = "var(--mal)"; return; }
-      try { bo = CORRECTORS[c.tipus || "numero"](String(resp[j]), c); }
-      catch (e) { error = true; }
-      if (!bo) ok = false;
-      if (inputs[j]) {
-        inputs[j].style.borderColor = bo ? "var(--bo)" : "var(--mal)";
-        inputs[j].style.background = bo ? "var(--bo-fons)" : "var(--mal-fons)";
-      }
-    });
-    if (error) { pinta(false, u("format")); return; }
-    posa(id, { resp, ok });
-    pinta(ok, ok ? u("ok") : u("ko"));
+    const respostes = mostraResultat(resp);
+    if (!respostes) return;
+    posa(id, { resp, ok: avalua(camps, resp).bons.every((x) => x === true) });
     actualitzaPunts();
   }
   bComprova.onclick = comprova;
   // en tornar a escriure, es neteja el color del camp
   inputs.forEach((i) => i.addEventListener("input", () => { i.style.borderColor = ""; i.style.background = ""; }));
-  if (guardat.resp) pinta(guardat.ok, guardat.ok ? u("ok") : u("ko"));
+  if (guardat.resp) mostraResultat(guardat.resp);
   return card;
 }
 
