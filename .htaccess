@@ -1,0 +1,6 @@
+# Evita que el navegador o el servidor serveixin versions antigues dels fitxers
+<IfModule mod_headers.c>
+<FilesMatch "\.(html|js|css|php)$">
+Header set Cache-Control "no-cache, must-revalidate"
+</FilesMatch>
+</IfModule>
