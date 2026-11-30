@@ -5,6 +5,8 @@ header{background:var(--primari);color:#fff;padding:1.2rem 1.5rem;display:flex;j
 #idioma{display:flex;gap:.3rem}
 #idioma button{font:inherit;padding:.45rem .9rem;border-radius:6px;border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;cursor:pointer}
 #idioma button[aria-pressed=true]{background:#fff;color:var(--primari);font-weight:600}
+.marca{display:flex;align-items:center;gap:.8rem}
+.marca img{width:48px;height:48px;border-radius:10px;flex:0 0 auto}
 header h1{margin:0;font-size:1.6rem}
 header p{margin:.2rem 0 0;opacity:.85}
 nav{position:sticky;top:0;z-index:5;padding:.6rem 1rem;background:#fff;border-bottom:1px solid var(--vora)}
@@ -63,6 +65,10 @@ footer{text-align:center;color:#888;font-size:.85rem;padding:2rem 0}
 @media(max-width:600px){
   header{position:relative;padding:.7rem 1rem;gap:.4rem;display:block}
   header h1{font-size:1.25rem}
+  .marca{gap:.6rem;margin-bottom:.4rem}
+  .marca img{width:36px;height:36px;border-radius:8px}
+  header p{margin:0}
+  #idioma{align-self:flex-start}
   header p{font-size:.85rem;margin:0 0 .4rem}
   #idioma{position:absolute;top:.7rem;right:1rem}
   #capcalera-dreta{display:block;width:100%}
@@ -75,3 +81,4 @@ footer{text-align:center;color:#888;font-size:.85rem;padding:2rem 0}
   #menu-btn{width:100%;min-width:0}
   #menu-llista{left:1rem;right:1rem;min-width:0;max-width:none}
 }
+@media(max-width:360px){.marca img{display:none}}
