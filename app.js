@@ -318,8 +318,10 @@ let temaActual = null;
 function mostraTema(tema) {
   temaActual = tema;
   history.replaceState(null, "", "#" + tema.id);
-  document.querySelectorAll("#pestanyes button").forEach((b) =>
-    b.setAttribute("aria-selected", b.dataset.id === tema.id));
+  document.querySelectorAll("#menu-llista button").forEach((b) =>
+    b.setAttribute("aria-current", b.dataset.id === tema.id ? "true" : "false"));
+  const nomMenu = $("#menu-nom");
+  if (nomMenu) nomMenu.textContent = tr(tema.nom);
   const cont = $("#contingut");
   cont.innerHTML = "";
 
@@ -456,16 +458,36 @@ function targeta(tema, ex, k, actualitzaPunts) {
   return card;
 }
 
+function obreMenu(obert) {
+  const btn = $("#menu-btn"), llista = $("#menu-llista");
+  if (!btn) return;
+  llista.hidden = !obert;
+  btn.setAttribute("aria-expanded", obert ? "true" : "false");
+}
+
 function pintaNav() {
   const nav = $("#pestanyes");
   nav.innerHTML = "";
+  const btn = crea("button", { id: "menu-btn", "aria-haspopup": "true", "aria-expanded": "false", "aria-controls": "menu-llista" },
+    '<span id="menu-nom"></span><span class="fletxa" aria-hidden="true">▾</span>');
+  const llista = crea("div", { id: "menu-llista", role: "menu" });
+  llista.hidden = true;
   TEMES.forEach((t) => {
-    const b = crea("button", { role: "tab", "data-id": t.id }, tr(t.nom));
-    b.onclick = () => mostraTema(t);
-    b.setAttribute("aria-selected", temaActual === t);
-    nav.append(b);
+    const b = crea("button", { role: "menuitem", "data-id": t.id }, tr(t.nom));
+    b.onclick = () => { obreMenu(false); mostraTema(t); btn.focus(); };
+    llista.append(b);
   });
+  btn.onclick = (e) => { e.stopPropagation(); obreMenu(llista.hidden); };
+  nav.append(btn, llista);
+  if (temaActual) {
+    $("#menu-nom").textContent = tr(temaActual.nom);
+    llista.querySelectorAll("button").forEach((b) => b.setAttribute("aria-current", b.dataset.id === temaActual.id ? "true" : "false"));
+  }
 }
+
+// es tanca en clicar fora o amb Esc
+document.addEventListener("click", (e) => { if (!e.target.closest("#pestanyes")) obreMenu(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { obreMenu(false); $("#menu-btn")?.focus(); } });
 
 function textosFixos() {
   document.documentElement.lang = lang;
