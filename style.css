@@ -5,8 +5,9 @@ header{background:var(--primari);color:#fff;padding:1.2rem 1.5rem;display:flex;j
 #idioma{display:flex;gap:.3rem}
 #idioma button{font:inherit;padding:.45rem .9rem;border-radius:6px;border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;cursor:pointer}
 #idioma button[aria-pressed=true]{background:#fff;color:var(--primari);font-weight:600}
-.marca{display:flex;align-items:center;gap:.8rem}
-.marca img{width:48px;height:48px;border-radius:10px;flex:0 0 auto}
+/* la icona té l'alçada de les dues línies del títol i el subtítol */
+.marca{display:flex;align-items:stretch;gap:.8rem}
+.icona-marca{align-self:stretch;width:4.125rem;flex:0 0 auto;border-radius:10px;background:#fff url("icones/icona-192.png") center/cover no-repeat}
 header h1{margin:0;font-size:1.6rem}
 header p{margin:.2rem 0 0;opacity:.85}
 nav{position:sticky;top:0;z-index:5;padding:.6rem 1rem;background:#fff;border-bottom:1px solid var(--vora)}
@@ -66,7 +67,10 @@ footer{text-align:center;color:#888;font-size:.85rem;padding:2rem 0}
   header{position:relative;padding:.7rem 1rem;gap:.4rem;display:block}
   header h1{font-size:1.25rem}
   .marca{gap:.6rem;margin-bottom:.4rem}
-  .marca img{width:36px;height:36px;border-radius:8px}
+  .icona-marca{width:3.6rem;border-radius:8px}
+  /* al mòbil, els idiomes es mostren com a sigles (CA / ES) */
+  #idioma button{font-size:0;padding:.3rem .55rem}
+  #idioma button::before{content:attr(data-lang);text-transform:uppercase;font-size:.85rem}
   header p{margin:0}
   #idioma{align-self:flex-start}
   header p{font-size:.85rem;margin:0 0 .4rem}
@@ -75,10 +79,10 @@ footer{text-align:center;color:#888;font-size:.85rem;padding:2rem 0}
   #alumne{display:flex;flex-wrap:wrap;align-items:center;column-gap:.6rem;row-gap:.2rem}
   #alumne-form{width:100%}
   #alumne-form input{flex:1 1 auto;width:auto}
-  #alumne input,#alumne button,#idioma button{font-size:.85rem;padding:.3rem .6rem}
+  #alumne input,#alumne button{font-size:.85rem;padding:.3rem .6rem}
   #alumne-benvinguda{font-size:.95rem}
   #alumne-estat{font-size:.78rem}
   #menu-btn{width:100%;min-width:0}
   #menu-llista{left:1rem;right:1rem;min-width:0;max-width:none}
 }
-@media(max-width:360px){.marca img{display:none}}
+@media(max-width:330px){.icona-marca{display:none}}
