@@ -3,6 +3,27 @@
 const TEMES = [];
 function registrar(tema) { TEMES.push(tema); }
 
+/* ---------- Idioma (ca / es) ---------- */
+const UI = {
+  ca: { subtitol: "Exercicis interactius amb autocorrecció", peu: "Les teves respostes es queden guardades en aquest navegador.",
+    reinicia: "Reinicia", confirmaReinici: "Vols esborrar les respostes d'aquesta pestanya?", correctes: "correctes",
+    comprova: "Comprova", pista: "Pista", pistaSeg: "Pista següent", capPista: "No hi ha més pistes", pas: "Pas",
+    solucioBtn: "Mostra la solució", solucio: "Solució", ok: "✔ Correcte!", ko: "✘ No és correcte, torna-ho a provar.",
+    buit: "Escriu la resposta abans de comprovar.", format: "No entenc la resposta. Revisa el format (p. ex. 3/4, 0,75, 2x+1).",
+    cap: "Encara no hi ha exercicis.", capTema: "Encara no hi ha cap pestanya.", titol: "Matemàtiques · Exercicis interactius" },
+  es: { subtitol: "Ejercicios interactivos con autocorrección", peu: "Tus respuestas se guardan en este navegador.",
+    reinicia: "Reiniciar", confirmaReinici: "¿Quieres borrar las respuestas de esta pestaña?", correctes: "correctos",
+    comprova: "Comprobar", pista: "Pista", pistaSeg: "Siguiente pista", capPista: "No hay más pistas", pas: "Paso",
+    solucioBtn: "Mostrar la solución", solucio: "Solución", ok: "✔ ¡Correcto!", ko: "✘ No es correcto, inténtalo de nuevo.",
+    buit: "Escribe la respuesta antes de comprobar.", format: "No entiendo la respuesta. Revisa el formato (p. ej. 3/4, 0,75, 2x+1).",
+    cap: "Todavía no hay ejercicios.", capTema: "Todavía no hay ninguna pestaña.", titol: "Matemáticas · Ejercicios interactivos" },
+};
+let lang = "ca";
+try { lang = localStorage.getItem("matematiques-lang") || ((navigator.language || "").startsWith("es") ? "es" : "ca"); } catch (e) {}
+const u = (k) => UI[lang][k];
+// Un text pot ser un string o {ca: "...", es: "..."}
+const tr = (v) => (v && typeof v === "object" && !Array.isArray(v) && ("ca" in v || "es" in v)) ? (v[lang] ?? v.ca ?? v.es) : v;
+
 /* ---------- Analitzador d'expressions (per corregir) ---------- */
 function analitza(text) {
   let s = String(text).trim().toLowerCase()
@@ -114,9 +135,20 @@ const CORRECTORS = {
     return a.length === b.length && a.every((x, k) => iguals(x, b[k]));
   },
   text(resp, camp) {
-    const norm = (t) => String(t).trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ");
+    const sup = { "⁰": 0, "¹": 1, "²": 2, "³": 3, "⁴": 4, "⁵": 5, "⁶": 6, "⁷": 7, "⁸": 8, "⁹": 9 };
+    const norm = (t) => String(t).trim().toLowerCase().normalize("NFC")
+      .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (m) => "^" + [...m].map((c) => sup[c]).join(""))
+      .replace(/\*\*/g, "^").replace(/[−–]/g, "-").replace(/[·×]/g, "*")
+      .replace(/\s+/g, "").normalize("NFD").replace(/[̀-ͯ]/g, "");
     const admeses = [].concat(camp.resposta);
     return admeses.some((x) => norm(x) === norm(resp));
+  },
+  // producte de `n` factors iguals a `base` (resposta: [base, n]); no es calcula el resultat
+  producte(resp, camp) {
+    const [base, n] = camp.resposta;
+    const factors = String(resp).replace(/,/g, ".").split(/[*·×]|(?<=\d)\s*x\s*(?=\d)/i).map((f) => f.trim());
+    if (factors.length !== n) return false;
+    return factors.every((f) => f !== "" && iguals(valor(f), base));
   },
   opcions(resp, camp) {
     return Number(resp) === camp.resposta;
@@ -165,26 +197,26 @@ function mostraTema(tema) {
   cont.innerHTML = "";
 
   const resum = crea("div", { class: "resum" });
-  resum.append(crea("h2", {}, tema.nom));
+  resum.append(crea("h2", {}, tr(tema.nom)));
   const punts = crea("span", { class: "punts" });
-  const reinici = crea("button", {}, "Reinicia");
+  const reinici = crea("button", {}, u("reinicia"));
   reinici.onclick = () => {
-    if (!confirm("Vols esborrar les respostes d'aquesta pestanya?")) return;
+    if (!confirm(u("confirmaReinici"))) return;
     tema.exercicis.forEach((_, k) => delete estat[clau(tema, k)]);
     desa(); mostraTema(tema);
   };
   const dreta = crea("div"); dreta.append(punts, " ", reinici);
   resum.append(dreta);
   cont.append(resum);
-  if (tema.descripcio) cont.append(crea("p", { class: "descripcio" }, tema.descripcio));
+  if (tema.descripcio) cont.append(crea("p", { class: "descripcio" }, tr(tema.descripcio)));
 
   const actualitzaPunts = () => {
     const bones = tema.exercicis.filter((_, k) => estat[clau(tema, k)]?.ok).length;
-    punts.textContent = `${bones} / ${tema.exercicis.length} correctes`;
+    punts.textContent = `${bones} / ${tema.exercicis.length} ${u("correctes")}`;
   };
 
   tema.exercicis.forEach((ex, k) => cont.append(targeta(tema, ex, k, actualitzaPunts)));
-  if (!tema.exercicis.length) cont.append(crea("p", { class: "buit" }, "Encara no hi ha exercicis."));
+  if (!tema.exercicis.length) cont.append(crea("p", { class: "buit" }, u("cap")));
   actualitzaPunts();
   formula(cont);
 }
@@ -194,9 +226,10 @@ function targeta(tema, ex, k, actualitzaPunts) {
   const guardat = estat[id] || {};
   const camps = campsDe(ex);
   const card = crea("section", { class: "exercici" });
-  card.append(crea("p", { class: "enunciat" }, `<b>${k + 1}.</b> ${ex.enunciat}`));
+  card.append(crea("p", { class: "enunciat" }, `<b>${ex.num ?? k + 1}.</b> ${tr(ex.enunciat)}`));
 
   const zona = crea("div", { class: "camps" });
+  const inputs = [];
   const lectors = camps.map((c, j) => {
     const prev = guardat.resp?.[j];
     if (c.tipus === "opcions") {
@@ -206,38 +239,57 @@ function targeta(tema, ex, k, actualitzaPunts) {
         const r = crea("input", { type: "radio", name: id + "-" + j, value: n });
         if (String(prev) === String(n)) r.checked = true;
         l.append(r, " ");
-        l.insertAdjacentHTML("beforeend", o);
+        l.insertAdjacentHTML("beforeend", tr(o));
         llista.append(l);
       });
       zona.append(llista);
       return () => llista.querySelector("input:checked")?.value ?? "";
     }
     const w = crea("div", { class: "camp" });
-    if (c.etiqueta) w.append(crea("span", {}, c.etiqueta));
-    const inp = crea("input", { type: "text", autocomplete: "off", spellcheck: "false", placeholder: c.pista_camp || "" });
+    if (c.etiqueta) w.append(crea("span", {}, tr(c.etiqueta)));
+    const inp = crea("input", { type: "text", autocomplete: "off", spellcheck: "false", placeholder: tr(c.pista_camp) || "" });
     inp.value = prev || "";
+    inputs[j] = inp;
+    if (c.ample) inp.style.width = c.ample;
     inp.addEventListener("keydown", (e) => { if (e.key === "Enter") comprova(); });
     w.append(inp);
-    if (c.unitat) w.append(crea("span", {}, c.unitat));
+    if (c.unitat) w.append(crea("span", {}, tr(c.unitat)));
     zona.append(w);
     return () => inp.value;
   });
   card.append(zona);
 
   const accions = crea("div", { class: "accions" });
-  const bComprova = crea("button", { class: "comprova" }, "Comprova");
+  const bComprova = crea("button", { class: "comprova" }, u("comprova"));
   accions.append(bComprova);
   const extra = crea("div");
   const fb = crea("div", { class: "feedback", "aria-live": "polite" });
 
-  if (ex.pista) {
-    const b = crea("button", {}, "Pista");
-    b.onclick = () => { extra.innerHTML = `<div class="pista">💡 ${ex.pista}</div>`; formula(extra); };
+  if (ex.pistes && ex.pistes.length) {
+    // pistes pas a pas: cada clic en descobreix una més
+    let mostrades = 0;
+    const b = crea("button", {}, u("pista"));
+    const llista = crea("div", { class: "pista" });
+    llista.hidden = true;
+    extra.append(llista);
+    b.onclick = () => {
+      if (mostrades >= ex.pistes.length) return;
+      llista.hidden = false;
+      llista.append(crea("div", {}, `💡 <b>${u("pas")} ${mostrades + 1}:</b> ${tr(ex.pistes[mostrades])}`));
+      mostrades++;
+      b.textContent = mostrades < ex.pistes.length ? `${u("pistaSeg")} (${mostrades}/${ex.pistes.length})` : u("capPista");
+      b.disabled = mostrades >= ex.pistes.length;
+      formula(llista);
+    };
+    accions.append(b);
+  } else if (ex.pista) {
+    const b = crea("button", {}, u("pista"));
+    b.onclick = () => { extra.innerHTML = `<div class="pista">💡 ${tr(ex.pista)}</div>`; formula(extra); };
     accions.append(b);
   }
   if (ex.solucio) {
-    const b = crea("button", {}, "Mostra la solució");
-    b.onclick = () => { extra.innerHTML = `<div class="solucio"><b>Solució:</b> ${ex.solucio}</div>`; formula(extra); };
+    const b = crea("button", {}, u("solucioBtn"));
+    b.onclick = () => { extra.innerHTML = `<div class="solucio"><b>${u("solucio")}:</b> ${tr(ex.solucio)}</div>`; formula(extra); };
     accions.append(b);
   }
   card.append(accions, fb, extra);
@@ -249,32 +301,66 @@ function targeta(tema, ex, k, actualitzaPunts) {
   }
   function comprova() {
     const resp = lectors.map((l) => l());
-    if (resp.some((r) => String(r).trim() === "")) { pinta(null, "Omple tots els camps."); return; }
+    if (resp.every((r) => String(r).trim() === "")) { pinta(null, u("buit")); return; }
     let ok = true, error = false;
     camps.forEach((c, j) => {
-      try { if (!CORRECTORS[c.tipus || "numero"](String(resp[j]), c)) ok = false; }
+      let bo = false;
+      if (String(resp[j]).trim() === "") { ok = false; if (inputs[j]) inputs[j].style.borderColor = "var(--mal)"; return; }
+      try { bo = CORRECTORS[c.tipus || "numero"](String(resp[j]), c); }
       catch (e) { error = true; }
+      if (!bo) ok = false;
+      if (inputs[j]) {
+        inputs[j].style.borderColor = bo ? "var(--bo)" : "var(--mal)";
+        inputs[j].style.background = bo ? "var(--bo-fons)" : "var(--mal-fons)";
+      }
     });
-    if (error) { pinta(false, "No entenc la resposta. Revisa el format (p. ex. 3/4, 0,75, 2x+1)."); return; }
+    if (error) { pinta(false, u("format")); return; }
     estat[id] = { resp, ok };
     desa();
-    pinta(ok, ok ? "✔ Correcte!" : "✘ No és correcte, torna-ho a provar.");
+    pinta(ok, ok ? u("ok") : u("ko"));
     actualitzaPunts();
   }
   bComprova.onclick = comprova;
-  if (guardat.resp) pinta(guardat.ok, guardat.ok ? "✔ Correcte!" : "✘ No és correcte, torna-ho a provar.");
+  // en tornar a escriure, es neteja el color del camp
+  inputs.forEach((i) => i.addEventListener("input", () => { i.style.borderColor = ""; i.style.background = ""; }));
+  if (guardat.resp) pinta(guardat.ok, guardat.ok ? u("ok") : u("ko"));
   return card;
 }
 
-function iniciar() {
+function pintaNav() {
   const nav = $("#pestanyes");
+  nav.innerHTML = "";
   TEMES.forEach((t) => {
-    const b = crea("button", { role: "tab", "data-id": t.id }, t.nom);
+    const b = crea("button", { role: "tab", "data-id": t.id }, tr(t.nom));
     b.onclick = () => mostraTema(t);
+    b.setAttribute("aria-selected", temaActual === t);
     nav.append(b);
   });
+}
+
+function textosFixos() {
+  document.documentElement.lang = lang;
+  document.title = u("titol");
+  $("#subtitol").textContent = u("subtitol");
+  $("#peu").textContent = u("peu");
+  document.querySelectorAll("#idioma button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+}
+
+function canviaIdioma(nou) {
+  lang = nou;
+  try { localStorage.setItem("matematiques-lang", lang); } catch (e) {}
+  textosFixos();
+  pintaNav();
+  if (temaActual) mostraTema(temaActual);
+}
+
+function iniciar() {
+  document.querySelectorAll("#idioma button").forEach((b) => (b.onclick = () => canviaIdioma(b.dataset.lang)));
+  textosFixos();
   const inicial = TEMES.find((t) => "#" + t.id === location.hash) || TEMES[0];
+  temaActual = inicial || null;
+  pintaNav();
   if (inicial) mostraTema(inicial);
-  else $("#contingut").innerHTML = '<p class="buit">Encara no hi ha cap pestanya.</p>';
+  else $("#contingut").innerHTML = '<p class="buit">' + u("capTema") + "</p>";
   window.addEventListener("load", () => temaActual && formula($("#contingut")));
 }

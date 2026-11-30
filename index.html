@@ -9,17 +9,24 @@
 </head>
 <body>
 <header>
-  <h1>Matemàtiques</h1>
-  <p>Exercicis interactius amb autocorrecció</p>
+  <div>
+    <h1>Matemàtiques</h1>
+    <p id="subtitol">Exercicis interactius amb autocorrecció</p>
+  </div>
+  <div id="idioma" role="group" aria-label="Idioma / Idioma">
+    <button data-lang="ca" aria-pressed="true">Català</button>
+    <button data-lang="es" aria-pressed="false">Castellano</button>
+  </div>
 </header>
 <nav id="pestanyes" role="tablist" aria-label="Temes"></nav>
 <main id="contingut"></main>
-<footer>Les teves respostes es queden guardades en aquest navegador.</footer>
+<footer id="peu">Les teves respostes es queden guardades en aquest navegador.</footer>
 
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script src="app.js"></script>
 <!-- Cada pestanya és un fitxer dins d'exercicis/. Afegeix-lo aquí: -->
+<script src="exercicis/potencies.js"></script>
 <script src="exercicis/fraccions.js"></script>
 <script src="exercicis/equacions.js"></script>
 <script>iniciar();</script>
