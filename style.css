@@ -3,7 +3,7 @@
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--fons);color:var(--text);line-height:1.5}
 header{background:var(--primari);color:#fff;padding:1.2rem 1.5rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
 #idioma{display:flex;gap:.3rem}
-#idioma button{font:inherit;padding:.3rem .8rem;border-radius:6px;border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;cursor:pointer}
+#idioma button{font:inherit;padding:.45rem .9rem;border-radius:6px;border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;cursor:pointer}
 #idioma button[aria-pressed=true]{background:#fff;color:var(--primari);font-weight:600}
 header h1{margin:0;font-size:1.6rem}
 header p{margin:.2rem 0 0;opacity:.85}
@@ -45,14 +45,30 @@ input[type=text]:focus{outline:2px solid var(--primari);border-color:var(--prima
 .pista,.solucio{margin-top:.5rem;padding:.5rem .7rem;background:#fff9db;border-radius:6px;font-weight:400}
 .buit{color:#777;text-align:center;padding:3rem 0}
 footer{text-align:center;color:#888;font-size:.85rem;padding:2rem 0}
-#capcalera-dreta{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:1rem;flex-wrap:wrap;position:relative}
-#alumne{display:flex;align-items:center}
-#alumne-form,#alumne-benvinguda{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+#capcalera-dreta{display:flex;align-items:flex-start;justify-content:flex-end;gap:1rem;flex-wrap:wrap}
+/* Nom de l'alumne: fila amb el text i Surt; l'estat de desat, a sota del text */
+#alumne{display:grid;grid-template-columns:auto;row-gap:.25rem;justify-items:start}
+#alumne-form,#alumne-benvinguda{display:flex;gap:.5rem;align-items:center}
 #alumne-form[hidden],#alumne-benvinguda[hidden]{display:none}
-#alumne input{font:inherit;padding:.45rem .6rem;border:1px solid var(--vora);border-radius:6px;width:11rem;color:var(--text)}
+#alumne-benvinguda>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#alumne input{font:inherit;padding:.45rem .6rem;border:1px solid var(--vora);border-radius:6px;width:11rem;min-width:0;color:var(--text)}
 #alumne input:focus{outline:2px solid #fff;border-color:#fff}
+#alumne button,#idioma button{white-space:nowrap}
 #alumne button{font:inherit;padding:.45rem .9rem;border-radius:6px;border:1px solid var(--vora);background:#fff;color:var(--text);cursor:pointer}
 #alumne button:hover{background:#eef1fb}
-#alumne-estat{position:absolute;right:0;top:100%;margin-top:.3rem;font-size:.85rem;opacity:.9;white-space:nowrap}
+#alumne-estat{font-size:.85rem;opacity:.9}
+#alumne-estat:empty{display:none}
 #alumne-estat[data-estat=error]{background:var(--mal-fons);color:var(--mal);padding:.1rem .5rem;border-radius:6px;opacity:1}
-@media(max-width:600px){#capcalera-dreta{justify-content:flex-start}#alumne-estat{position:static;white-space:normal;flex-basis:100%}}
+@media(max-width:600px){
+  header{position:relative;padding:.7rem 1rem;gap:.4rem;display:block}
+  header h1{font-size:1.25rem}
+  header p{font-size:.85rem;margin:0 0 .4rem}
+  #idioma{position:absolute;top:.7rem;right:1rem}
+  #capcalera-dreta{display:block;width:100%}
+  #alumne{display:flex;flex-wrap:wrap;align-items:center;column-gap:.6rem;row-gap:.2rem}
+  #alumne-form{width:100%}
+  #alumne-form input{flex:1 1 auto;width:auto}
+  #alumne input,#alumne button,#idioma button{font-size:.85rem;padding:.3rem .6rem}
+  #alumne-benvinguda{font-size:.95rem}
+  #alumne-estat{font-size:.78rem}
+}
