@@ -10,12 +10,18 @@ const UI = {
     comprova: "Comprova", pista: "Pista", pistaSeg: "Pista següent", capPista: "No hi ha més pistes", pas: "Pas",
     solucioBtn: "Mostra la solució", solucio: "Solució", ok: "✔ Correcte!", ko: "✘ No és correcte, torna-ho a provar.",
     buit: "Escriu la resposta abans de comprovar.", format: "No entenc la resposta. Revisa el format (p. ex. 3/4, 0,75, 2x+1).",
+    alumneEtiqueta: "El teu nom o codi:", entra: "Entra", surt: "Surt",
+    alumneAvis: "Escriu el teu nom i prem «Entra» perquè es guardin les teves respostes.",
+    desatOk: "✔ Respostes desades", desatError: "⚠ No s'ha pogut desar al servidor (es guarden només en aquest navegador)", desant: "Desant…",
     cap: "Encara no hi ha exercicis.", capTema: "Encara no hi ha cap pestanya.", titol: "Matemàtiques · Exercicis interactius" },
   es: { subtitol: "Ejercicios interactivos con autocorrección", peu: "Tus respuestas se guardan en este navegador.",
     reinicia: "Reiniciar", confirmaReinici: "¿Quieres borrar las respuestas de esta pestaña?", correctes: "correctos",
     comprova: "Comprobar", pista: "Pista", pistaSeg: "Siguiente pista", capPista: "No hay más pistas", pas: "Paso",
     solucioBtn: "Mostrar la solución", solucio: "Solución", ok: "✔ ¡Correcto!", ko: "✘ No es correcto, inténtalo de nuevo.",
     buit: "Escribe la respuesta antes de comprobar.", format: "No entiendo la respuesta. Revisa el formato (p. ej. 3/4, 0,75, 2x+1).",
+    alumneEtiqueta: "Tu nombre o código:", entra: "Entrar", surt: "Salir",
+    alumneAvis: "Escribe tu nombre y pulsa «Entrar» para que se guarden tus respuestas.",
+    desatOk: "✔ Respuestas guardadas", desatError: "⚠ No se ha podido guardar en el servidor (solo se guardan en este navegador)", desant: "Guardando…",
     cap: "Todavía no hay ejercicios.", capTema: "Todavía no hay ninguna pestaña.", titol: "Matemáticas · Ejercicios interactivos" },
 };
 let lang = "ca";
@@ -161,11 +167,102 @@ function campsDe(ex) {
 }
 
 /* ---------- Estat guardat ---------- */
+/* Les respostes es guarden al navegador (còpia local) i, si l'alumne ha entrat
+   amb el seu nom, també al servidor (guarda.php), d'on es recuperen en tornar. */
 const GUARDAT = "matematiques-v1";
+const SERVIDOR = "guarda.php";
+let alumne = "";
+try { alumne = localStorage.getItem("matematiques-alumne") || ""; } catch (e) {}
+const claulocal = () => GUARDAT + (alumne ? ":" + alumne.toLowerCase() : "");
 let estat = {};
-try { estat = JSON.parse(localStorage.getItem(GUARDAT)) || {}; } catch (e) { estat = {}; }
-const desa = () => { try { localStorage.setItem(GUARDAT, JSON.stringify(estat)); } catch (e) {} };
+function carregaLocal() {
+  try { estat = JSON.parse(localStorage.getItem(claulocal())) || {}; } catch (e) { estat = {}; }
+}
+carregaLocal();
+const desa = () => { try { localStorage.setItem(claulocal(), JSON.stringify(estat)); } catch (e) {} };
 const clau = (tema, k) => tema.id + ":" + k;
+
+let pendents = {};      // canvis encara no enviats al servidor
+let temporitzador = null;
+let estatServidor = ""; // "", "ok", "error", "desant"
+function posa(k, valor) {
+  if (valor === null) delete estat[k]; else estat[k] = valor;
+  desa();
+  if (!alumne) return;
+  pendents[k] = valor;
+  estatServidor = "desant"; pintaEstat();
+  clearTimeout(temporitzador);
+  temporitzador = setTimeout(envia, 400);
+}
+async function envia() {
+  if (!alumne || !Object.keys(pendents).length) return;
+  const canvis = pendents; pendents = {};
+  try {
+    const r = await fetch(SERVIDOR, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ alumne, canvis }), keepalive: true });
+    if (!r.ok) throw new Error(r.status);
+    estatServidor = "ok";
+  } catch (e) {
+    pendents = { ...canvis, ...pendents };   // es tornarà a provar amb el pròxim canvi
+    estatServidor = "error";
+  }
+  pintaEstat();
+}
+async function carregaServidor() {
+  if (!alumne) { estatServidor = ""; pintaEstat(); return; }
+  try {
+    const r = await fetch(SERVIDOR + "?alumne=" + encodeURIComponent(alumne), { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const dades = await r.json();
+    const srv = dades.estat || {};
+    // el servidor mana; el que només hi ha en local s'hi puja
+    Object.keys(estat).forEach((k) => { if (!(k in srv)) pendents[k] = estat[k]; });
+    estat = { ...estat, ...srv };
+    desa();
+    estatServidor = "ok";
+    if (Object.keys(pendents).length) envia();
+    if (temaActual) mostraTema(temaActual);
+  } catch (e) {
+    estatServidor = "error";
+  }
+  pintaEstat();
+}
+function pintaEstat() {
+  const el = document.querySelector("#alumne-estat");
+  if (!el) return;
+  const m = { "": alumne ? "" : u("alumneAvis"), ok: u("desatOk"), error: u("desatError"), desant: u("desant") };
+  el.textContent = m[estatServidor] ?? "";
+  el.dataset.estat = estatServidor;
+}
+function entra(nom) {
+  nom = nom.trim().slice(0, 40);
+  if (!nom) return;
+  envia();
+  alumne = nom;
+  try { localStorage.setItem("matematiques-alumne", alumne); } catch (e) {}
+  carregaLocal(); pendents = {};
+  if (temaActual) mostraTema(temaActual);
+  carregaServidor();
+  pintaAlumne();
+}
+function surt() {
+  envia();
+  alumne = ""; pendents = {}; estatServidor = "";
+  try { localStorage.removeItem("matematiques-alumne"); } catch (e) {}
+  carregaLocal();
+  if (temaActual) mostraTema(temaActual);
+  pintaAlumne();
+}
+function pintaAlumne() {
+  const inp = document.querySelector("#alumne-nom");
+  if (!inp) return;
+  document.querySelector("#alumne-etiqueta").textContent = u("alumneEtiqueta");
+  document.querySelector("#alumne-entra").textContent = u("entra");
+  const bs = document.querySelector("#alumne-surt");
+  bs.textContent = u("surt"); bs.hidden = !alumne;
+  inp.value = alumne;
+  pintaEstat();
+}
 
 /* ---------- Interfície ---------- */
 const $ = (s) => document.querySelector(s);
@@ -202,8 +299,8 @@ function mostraTema(tema) {
   const reinici = crea("button", {}, u("reinicia"));
   reinici.onclick = () => {
     if (!confirm(u("confirmaReinici"))) return;
-    tema.exercicis.forEach((_, k) => delete estat[clau(tema, k)]);
-    desa(); mostraTema(tema);
+    tema.exercicis.forEach((_, k) => posa(clau(tema, k), null));   // també l'esborra del servidor
+    mostraTema(tema);
   };
   const dreta = crea("div"); dreta.append(punts, " ", reinici);
   resum.append(dreta);
@@ -315,8 +412,7 @@ function targeta(tema, ex, k, actualitzaPunts) {
       }
     });
     if (error) { pinta(false, u("format")); return; }
-    estat[id] = { resp, ok };
-    desa();
+    posa(id, { resp, ok });
     pinta(ok, ok ? u("ok") : u("ko"));
     actualitzaPunts();
   }
@@ -344,6 +440,7 @@ function textosFixos() {
   $("#subtitol").textContent = u("subtitol");
   $("#peu").textContent = u("peu");
   document.querySelectorAll("#idioma button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  pintaAlumne();
 }
 
 function canviaIdioma(nou) {
@@ -356,6 +453,9 @@ function canviaIdioma(nou) {
 
 function iniciar() {
   document.querySelectorAll("#idioma button").forEach((b) => (b.onclick = () => canviaIdioma(b.dataset.lang)));
+  $("#alumne-entra").onclick = () => entra($("#alumne-nom").value);
+  $("#alumne-nom").addEventListener("keydown", (e) => { if (e.key === "Enter") entra(e.target.value); });
+  $("#alumne-surt").onclick = surt;
   textosFixos();
   const inicial = TEMES.find((t) => "#" + t.id === location.hash) || TEMES[0];
   temaActual = inicial || null;
@@ -363,4 +463,5 @@ function iniciar() {
   if (inicial) mostraTema(inicial);
   else $("#contingut").innerHTML = '<p class="buit">' + u("capTema") + "</p>";
   window.addEventListener("load", () => temaActual && formula($("#contingut")));
+  carregaServidor();
 }

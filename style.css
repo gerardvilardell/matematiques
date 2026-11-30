@@ -38,3 +38,10 @@ input[type=text]:focus{outline:2px solid var(--primari);border-color:var(--prima
 .pista,.solucio{margin-top:.5rem;padding:.5rem .7rem;background:#fff9db;border-radius:6px;font-weight:400}
 .buit{color:#777;text-align:center;padding:3rem 0}
 footer{text-align:center;color:#888;font-size:.85rem;padding:2rem 0}
+#alumne{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;max-width:820px;margin:1rem auto 0;padding:.6rem 1rem;background:#fff;border:1px solid var(--vora);border-radius:10px}
+#alumne input{font:inherit;padding:.4rem .6rem;border:1px solid #aab;border-radius:6px;width:12rem}
+#alumne button{font:inherit;padding:.4rem .9rem;border-radius:6px;border:1px solid var(--vora);background:#fff;cursor:pointer}
+#alumne #alumne-entra{background:var(--primari);color:#fff;border-color:var(--primari)}
+#alumne-estat{font-size:.9rem;color:#555}
+#alumne-estat[data-estat=ok]{color:var(--bo)}
+#alumne-estat[data-estat=error]{color:var(--mal)}
