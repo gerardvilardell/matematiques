@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matemàtiques · Exercicis interactius</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Matemàtiques</h1>
+  <p>Exercicis interactius amb autocorrecció</p>
+</header>
+<nav id="pestanyes" role="tablist" aria-label="Temes"></nav>
+<main id="contingut"></main>
+<footer>Les teves respostes es queden guardades en aquest navegador.</footer>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="app.js"></script>
+<!-- Cada pestanya és un fitxer dins d'exercicis/. Afegeix-lo aquí: -->
+<script src="exercicis/fraccions.js"></script>
+<script src="exercicis/equacions.js"></script>
+<script>iniciar();</script>
+</body>
+</html>

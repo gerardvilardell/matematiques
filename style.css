@@ -1,0 +1,37 @@
+:root{--fons:#f6f7fb;--text:#1d2433;--primari:#3b5bdb;--bo:#2b8a3e;--bo-fons:#ebfbee;--mal:#c92a2a;--mal-fons:#fff5f5;--vora:#d9deea}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--fons);color:var(--text);line-height:1.5}
+header{background:var(--primari);color:#fff;padding:1.2rem 1.5rem}
+header h1{margin:0;font-size:1.6rem}
+header p{margin:.2rem 0 0;opacity:.85}
+nav{display:flex;gap:.25rem;flex-wrap:wrap;padding:.6rem 1rem 0;background:#fff;border-bottom:1px solid var(--vora);position:sticky;top:0;z-index:5}
+nav button{border:0;background:none;padding:.6rem 1rem;font:inherit;cursor:pointer;border-bottom:3px solid transparent;color:#555;border-radius:6px 6px 0 0}
+nav button:hover{background:#eef1fb}
+nav button[aria-selected=true]{border-bottom-color:var(--primari);color:var(--primari);font-weight:600}
+main{max-width:820px;margin:1.5rem auto;padding:0 1rem}
+.resum{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem}
+.resum h2{margin:0}
+.resum .punts{font-weight:600}
+.resum button{font:inherit;padding:.4rem .8rem;border:1px solid var(--vora);background:#fff;border-radius:6px;cursor:pointer}
+.descripcio{color:#555;margin-top:-.5rem}
+.exercici{background:#fff;border:1px solid var(--vora);border-radius:10px;padding:1rem 1.2rem;margin-bottom:1rem;border-left:5px solid var(--vora)}
+.exercici.ok{border-left-color:var(--bo);background:var(--bo-fons)}
+.exercici.ko{border-left-color:var(--mal);background:var(--mal-fons)}
+.enunciat{margin:0 0 .7rem;font-size:1.05rem}
+.enunciat b{color:var(--primari)}
+.camps{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.camp{display:flex;align-items:center;gap:.35rem}
+input[type=text]{font:inherit;padding:.45rem .6rem;border:1px solid #aab;border-radius:6px;width:9rem}
+input[type=text]:focus{outline:2px solid var(--primari);border-color:var(--primari)}
+.opcions{display:flex;flex-direction:column;gap:.3rem;width:100%}
+.opcions label{padding:.35rem .5rem;border-radius:6px;cursor:pointer}
+.opcions label:hover{background:#eef1fb}
+.accions{margin-top:.7rem;display:flex;gap:.5rem;flex-wrap:wrap}
+.accions button{font:inherit;padding:.45rem .9rem;border-radius:6px;border:1px solid var(--vora);background:#fff;cursor:pointer}
+.accions .comprova{background:var(--primari);color:#fff;border-color:var(--primari)}
+.feedback{margin-top:.6rem;font-weight:600}
+.ok .feedback{color:var(--bo)}
+.ko .feedback{color:var(--mal)}
+.pista,.solucio{margin-top:.5rem;padding:.5rem .7rem;background:#fff9db;border-radius:6px;font-weight:400}
+.buit{color:#777;text-align:center;padding:3rem 0}
+footer{text-align:center;color:#888;font-size:.85rem;padding:2rem 0}
