@@ -132,17 +132,7 @@
     ],
   });
   ex.push(p7("a", 6, 4), p7("b", 5, 3), p7("c", 2, 6));
-  ex.push({
-    num: "7d",
-    enunciat: B(
-      "Expressa en forma de potència: $2^3 \\cdot 2^3 \\cdot 2^3 \\cdot 2^3$. Aquí es repeteix 4 vegades el nombre $2^3$, que és la base: escriu $(2^3)^{?}$. Quin és l'exponent?",
-      "Expresa en forma de potencia: $2^3 \\cdot 2^3 \\cdot 2^3 \\cdot 2^3$. Aquí se repite 4 veces el número $2^3$, que es la base: escribe $(2^3)^{?}$. ¿Cuál es el exponente?"),
-    camps: [{ etiqueta: B("exponent:", "exponente:"), tipus: "numero", resposta: 4, ample: "4.5rem" }],
-    pistes: [
-      B("Compta quantes vegades es repeteix el factor $2^3$.", "Cuenta cuántas veces se repite el factor $2^3$."),
-      B("Es repeteix 4 vegades, així que l'exponent és 4.", "Se repite 4 veces, así que el exponente es 4."),
-    ],
-  });
+  ex.push(p7("d", 23, 4));
   ex.push(p7("e", 7, 3));
   ex.push({
     num: "7f",
@@ -227,6 +217,25 @@
     B("El factor que es repeteix és el parèntesi $(4+x)$: aquesta és la base.", "El factor que se repite es el paréntesis $(4+x)$: esa es la base."),
     B("Hi ha 3 factors. Resposta: <b>(4+x)^3</b>.", "Hay 3 factores. Respuesta: <b>(4+x)^3</b>."),
   ]);
+
+  /* 11. Calcula mentalment */
+  ex.push({
+    num: 11,
+    enunciat: B("Calcula mentalment aquestes potències i realitza les operacions.", "Calcula mentalmente estas potencias y realiza las operaciones."),
+    camps: [
+      { etiqueta: "$23^{1} =$", resposta: 23 }, { etiqueta: "$(-5)^{0} =$", resposta: 1 },
+      { etiqueta: "$(-27)^{1} =$", resposta: -27 }, { etiqueta: "$43^{0} =$", resposta: 1 },
+      { etiqueta: "$1^{26} =$", resposta: 1 }, { etiqueta: "$0^{65} =$", resposta: 0 },
+      { etiqueta: "$32^{1} =$", resposta: 32 }, { etiqueta: "$17^{0} + 85^{1} =$", resposta: 86 },
+      { etiqueta: "$14^{1} - 22^{0} =$", resposta: 13 }, { etiqueta: "$4^{0} - 0^{4} =$", resposta: 1 },
+    ].map((c) => ({ tipus: "numero", ample: "6rem", ...c })),
+    pistes: [
+      B("Exponent 1: qualsevol nombre elevat a 1 és ell mateix. Per exemple, $9^1 = 9$.", "Exponente 1: cualquier número elevado a 1 es él mismo. Por ejemplo, $9^1 = 9$."),
+      B("Exponent 0: qualsevol nombre (diferent de 0) elevat a 0 val 1. Per exemple, $9^0 = 1$.", "Exponente 0: cualquier número (distinto de 0) elevado a 0 vale 1. Por ejemplo, $9^0 = 1$."),
+      B("Base 1 o base 0: $1^n = 1$ sempre, i $0^n = 0$ (si $n$ no és 0).", "Base 1 o base 0: $1^n = 1$ siempre, y $0^n = 0$ (si $n$ no es 0)."),
+      B("En les operacions, calcula primer cada potència i després suma o resta. Per exemple, $17^0 + 85^1 = 1 + 85$.", "En las operaciones, calcula primero cada potencia y después suma o resta. Por ejemplo, $17^0 + 85^1 = 1 + 85$."),
+    ],
+  });
 
   registrar({
     id: "potencies",
